@@ -1,0 +1,24 @@
+def subtract_100(x):
+    return x - 100
+
+def subtract_101(x):
+    return x - 101
+
+def subtract_102(x):
+    return x - 102
+
+def subtract_103(x):
+    return x - 103
+
+def subtract_104(x):
+    return x - 104
+
+def subtract_105(x):
+    return x - 105
+
+def subtract_106(x):
+    return x - 106
+
+def subtract_107(x):
+    return x - 107
+

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "path": "toy_code.txt",
+      "sha256": "11b9bdf7a8bc27bfd1d94d5d4fc922d0e03f1e07b2908fc2cd3ccb582870ee5a",
+      "origin": "Deterministic synthetic arithmetic fixture",
+      "rights": "Generated for SAM smoke testing; no external corpus",
+      "reviewed_by": "fixture-generator (not legal or production-data review)",
+      "approved": true,
+      "split": "train"
+    },
+    {
+      "path": "toy_validation.txt",
+      "sha256": "2674986078332f01ce35129257d926972c1a042257d7a1880f2d8b3ed81107cc",
+      "origin": "Deterministic synthetic arithmetic fixture",
+      "rights": "Generated for SAM smoke testing; no external corpus",
+      "reviewed_by": "fixture-generator (not legal or production-data review)",
+      "approved": true,
+      "split": "validation"
+    }
+  ]
+}
