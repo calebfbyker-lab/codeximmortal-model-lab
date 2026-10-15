@@ -1,0 +1,25 @@
+name: Windows developer alpha acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-acceptance:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fresh installation, tests, workflow and conditional packaging
+        shell: pwsh
+        run: python scripts/validate_windows_alpha.py
+      - name: Retain acceptance evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-alpha-evidence
+          path: runs/windows-alpha/
+          if-no-files-found: error
+          retention-days: 7
