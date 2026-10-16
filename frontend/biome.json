@@ -1,0 +1,29 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
+  "files": { "includes": ["**", "!src/api/generated/**"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["@/features/*/*", "!@/features/*"],
+                "message": "Import only a feature public API: @/features/<name>"
+              },
+              {
+                "group": ["@/api/generated/*", "@/api/generated", "**/api/generated/*"],
+                "message": "api/generated is machine-written; import through @/api/client or a feature api.ts"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

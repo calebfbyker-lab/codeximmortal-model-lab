@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/*
+ * SAM design tokens — single source of truth.
+ * Tailwind v4 exposes each token as a utility (bg-canvas, text-text-primary, rounded-control...).
+ * Palette targets WCAG 2.2 AA text contrast; re-verify contrast after any color change.
+ */
+
+@theme {
+  --color-canvas: #f7f8fa;
+  --color-panel: #ffffff;
+  --color-panel-muted: #f1f3f6;
+  --color-text-primary: #1a1d21;
+  --color-text-secondary: #55606b;
+  --color-border-default: #e3e6ea;
+  --color-border-strong: #c9cfd6;
+  --color-accent-primary: #2f4f9e;
+  --color-accent-primary-hover: #27448a;
+  --color-accent-contrast: #ffffff;
+  --color-status-success: #2f7d46;
+  --color-status-warning: #935f00;
+  --color-status-error: #b23b3b;
+  --color-status-info: #2c5f8a;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --shadow-panel: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.1);
+
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+
+[data-theme='dark'] {
+  --color-canvas: #14161a;
+  --color-panel: #1c1f24;
+  --color-panel-muted: #22262c;
+  --color-text-primary: #eceef1;
+  --color-text-secondary: #a4adb8;
+  --color-border-default: #2c3138;
+  --color-border-strong: #3c434c;
+  --color-accent-primary: #7d9be8;
+  --color-accent-primary-hover: #93aeee;
+}
+
+/* WCAG 2.2 focus appearance: 2px ring, 2px offset, >=3:1 contrast against adjacent colors. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
