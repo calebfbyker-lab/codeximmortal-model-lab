@@ -97,10 +97,10 @@ def main():
             python = work / "venv/Scripts/python.exe"
             run("fresh-venv", [sys.executable, "-m", "venv", str(work / "venv")], work)
             wheels = output / "wheelhouse"; wheels.mkdir()
-            run("build-wheels", [str(python), "-m", "pip", "wheel", ".[dev]", "-r",
+            run("build-wheels", [str(python), "-m", "pip", "wheel", ".[dev,api]", "-r",
                 "requirements-artifacts.txt", "--wheel-dir", str(wheels)], checkout)
             run("install-from-wheels", [str(python), "-m", "pip", "install", "--no-index",
-                "--find-links", str(wheels), "codeximmortal-sam", "pytest", "reportlab", "pypdf"], work)
+                "--find-links", str(wheels), "codeximmortal-sam[api]", "pytest", "reportlab", "pypdf"], work)
             inventory = run("environment", [str(python), "-I", "-c",
                 "import json,platform,sys,sqlite3,importlib.metadata as m; print(json.dumps({'python':sys.version,'platform':platform.platform(),'sqlite':sqlite3.sqlite_version,'packages':{d.metadata['Name']:d.version for d in m.distributions()}},indent=2))"], work)
             report["environment"] = json.loads(inventory)
@@ -109,13 +109,19 @@ def main():
             run("pip-check", [str(python), "-m", "pip", "check"], work)
             run("installed-import", [str(python), "-I", "-c",
                 "import sam,torch,reportlab,pypdf; from sam.runtime.coordinator import Coordinator; print(sam.__file__)"], work)
+            run("api-shell", [str(python), "-I", "-c",
+                "from fastapi.testclient import TestClient; from sam.api.app import create_app; "
+                "response = TestClient(create_app()).get('/api/v1/health'); "
+                "assert response.status_code == 200 and response.json()['status'] == 'ok', response.text; "
+                "print(response.json())"], work)
             junit = output / "tests.xml"
             run("all-tests", [str(python), "-m", "pytest", "-q", "--junitxml=" + str(junit)], checkout)
             counts = junit_counts(junit); report["tests"] = counts; save()
             names = {case.get("name") for case in ET.parse(junit).getroot().iter("testcase")}
             required = {"test_causal", "test_exact_resume", "test_full_csv_sqlite_workflow",
                 "test_cancel_execution_then_restart", "test_cancel_verification_then_restart",
-                "test_timeout_kills_descendant_before_retry", "test_completed_task_not_reexecuted_after_restart"}
+                "test_timeout_kills_descendant_before_retry", "test_completed_task_not_reexecuted_after_restart",
+                "test_health", "test_capabilities_report_honest_defaults", "test_cors_preflight_rejects_unknown_origin"}
             if not required <= names:
                 raise RuntimeError("Required acceptance cases missing: " + str(sorted(required - names)))
             if any(counts[name] for name in ("failures", "errors", "skipped")):
