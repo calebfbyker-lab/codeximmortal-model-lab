@@ -12,6 +12,10 @@ from .settings import get_settings
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # No automatic public exposure: non-local profiles must configure a token.
+    if settings.profile != "local" and not settings.auth_token:
+        raise RuntimeError(
+            f"Profile {settings.profile!r} requires SAM_AUTH_TOKEN; refusing to start.")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -24,7 +28,12 @@ def create_app() -> FastAPI:
         try:
             yield
         finally:
-            services.stop()
+            stopped = services.stop()
+            if not stopped:
+                # Executor did not stop within the join window; do not pretend it did.
+                import logging
+                logging.getLogger("sam.api").error(
+                    "Executor thread did not stop within timeout; investigate before restart.")
 
     app = FastAPI(
         title="SAM local control plane",
@@ -32,8 +41,7 @@ def create_app() -> FastAPI:
         description=(
             "Local FastAPI control plane for the Sovereign Agent Model. Runs trusted local "
             "workflows (csv_report) under a supervised coordinator with independent verification. "
-            "Generation is served by SAM's own checkpoint when configured. Loopback-only; "
-            "no network broker yet."
+            "Bearer-token authentication when SAM_AUTH_TOKEN is set. Loopback-only by default."
         ),
         lifespan=lifespan,
     )
@@ -42,7 +50,7 @@ def create_app() -> FastAPI:
         allow_origins=list(settings.allowed_origins),
         allow_credentials=True,
         allow_methods=["GET", "PUT", "POST", "DELETE"],
-        allow_headers=["Content-Type", "X-Request-ID", "X-SAM-Session"],
+        allow_headers=["Content-Type", "X-Request-ID", "X-SAM-Session", "Authorization"],
         expose_headers=["X-Request-ID"],
         max_age=600,
     )
