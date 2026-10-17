@@ -18,11 +18,13 @@ def test_health():
     assert isinstance(body["version"], str) and body["version"]
 
 
-def test_capabilities_report_honest_defaults():
+def test_capabilities_report_registered_operation():
     body = make_client().get("/api/v1/capabilities").json()
-    assert body["operations"] == []
+    assert body["operations"] == [
+        {"name": "csv_report", "retry_safe": True, "execution": "local_worker"}
+    ]
     assert body["network_modes"] == ["offline"]
-    assert body["event_streaming"] is False
+    assert body["event_streaming"] is True
     assert body["inference"]["available"] is False
 
 
@@ -32,6 +34,8 @@ def test_openapi_schema_is_client_generatable():
     paths = response.json()["paths"]
     assert "/api/v1/health" in paths
     assert "/api/v1/capabilities" in paths
+    assert "/api/v1/tasks" in paths
+    assert "/api/v1/uploads" in paths
 
 
 def test_cors_preflight_allows_configured_dev_origin():

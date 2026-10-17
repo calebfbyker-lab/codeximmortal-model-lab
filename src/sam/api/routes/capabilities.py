@@ -31,10 +31,9 @@ class Capabilities(BaseModel):
 @router.get("/capabilities", response_model=Capabilities, summary="What this control plane can do now")
 def get_capabilities(settings: Settings = Depends(get_settings)) -> Capabilities:
     return Capabilities(
-        # No workflow is executable through the API yet; csv_report still runs only via the CLI demo.
-        operations=[],
+        operations=[Operation(name="csv_report", retry_safe=True, execution="local_worker")],
         network_modes=["offline"],
-        event_streaming=False,
+        event_streaming=True,
         inference=InferenceStatus(
             available=False,
             detail="SAM inference is not connected to this control plane yet.",

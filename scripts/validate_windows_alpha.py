@@ -121,7 +121,8 @@ def main():
             required = {"test_causal", "test_exact_resume", "test_full_csv_sqlite_workflow",
                 "test_cancel_execution_then_restart", "test_cancel_verification_then_restart",
                 "test_timeout_kills_descendant_before_retry", "test_completed_task_not_reexecuted_after_restart",
-                "test_health", "test_capabilities_report_honest_defaults", "test_cors_preflight_rejects_unknown_origin"}
+                "test_health", "test_capabilities_report_honest_defaults", "test_cors_preflight_rejects_unknown_origin",
+                "test_submit_execute_and_verify", "test_full_http_loop"}
             if not required <= names:
                 raise RuntimeError("Required acceptance cases missing: " + str(sorted(required - names)))
             if any(counts[name] for name in ("failures", "errors", "skipped")):

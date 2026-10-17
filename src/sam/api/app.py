@@ -1,22 +1,37 @@
 """SAM local control plane application factory."""
-import sam
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routes import capabilities, health
+import sam
+from .routes import artifacts, capabilities, health, tasks, uploads
+from .services import BackendServices
 from .settings import get_settings
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        services = BackendServices(settings.data_dir)
+        app.state.services = services
+        services.start()
+        try:
+            yield
+        finally:
+            services.stop()
+
     app = FastAPI(
         title="SAM local control plane",
         version=sam.__version__,
         description=(
-            "Local FastAPI control plane for the Sovereign Agent Model. Development shell: "
-            "health and capabilities routes only. Run loopback-only; no workflows, inference, "
-            "or network broker are wired yet."
+            "Local FastAPI control plane for the Sovereign Agent Model. Runs trusted local "
+            "workflows (csv_report) under a supervised coordinator with independent verification. "
+            "Loopback-only; no inference wiring or network broker yet."
         ),
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
@@ -29,6 +44,9 @@ def create_app() -> FastAPI:
     )
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(capabilities.router, prefix="/api/v1")
+    app.include_router(tasks.router, prefix="/api/v1")
+    app.include_router(uploads.router, prefix="/api/v1")
+    app.include_router(artifacts.router, prefix="/api/v1")
     return app
 
 

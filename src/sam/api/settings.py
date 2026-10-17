@@ -14,6 +14,7 @@ NETWORK_MODES = ("offline",)
 class Settings(BaseModel):
     network_mode: str = "offline"
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:5173",)
+    data_dir: str = "runs/api"
 
     @field_validator("network_mode")
     @classmethod
@@ -30,14 +31,22 @@ class Settings(BaseModel):
                 raise ValueError("allowed_origins entries must be http(s) URLs")
         return value
 
+    @field_validator("data_dir")
+    @classmethod
+    def _nonempty_dir(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("data_dir must be a nonempty path")
+        return value
+
 
 def settings_from_env() -> Settings:
     mode = os.environ.get("SAM_NETWORK_MODE", "offline")
     raw = os.environ.get("SAM_ALLOWED_ORIGINS", "")
     origins = tuple(entry.strip() for entry in raw.split(",") if entry.strip())
+    data_dir = os.environ.get("SAM_DATA_DIR", "runs/api")
     if origins:
-        return Settings(network_mode=mode, allowed_origins=origins)
-    return Settings(network_mode=mode)
+        return Settings(network_mode=mode, allowed_origins=origins, data_dir=data_dir)
+    return Settings(network_mode=mode, data_dir=data_dir)
 
 
 @lru_cache(maxsize=1)
