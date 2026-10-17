@@ -7,10 +7,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from sam.runtime.contracts import TaskNotFound
-from ..dependencies import get_services
+from ..dependencies import get_services, require_auth
 from ..services import BackendServices, UnknownOperation
 
-router = APIRouter(prefix="/tasks", tags=["tasks"])
+router = APIRouter(prefix="/tasks", tags=["tasks"], dependencies=[Depends(require_auth)])
 
 TERMINAL = ("completed", "failed", "cancelled")
 
@@ -72,8 +72,11 @@ async def stream_events(task_id: str, request: Request,
     except TaskNotFound:
         raise HTTPException(status_code=404, detail="Unknown task") from None
 
+    # Honor the SSE reconnect cursor so a resumed stream does not replay events.
+    cursor = request.headers.get("Last-Event-ID", "")
+    last = int(cursor) if cursor.isdigit() and len(cursor) <= 15 else 0
+
     async def stream():
-        last = 0
         while True:
             if await request.is_disconnected():
                 return

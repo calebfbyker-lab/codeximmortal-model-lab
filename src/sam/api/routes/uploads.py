@@ -4,10 +4,10 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel
 
-from ..dependencies import get_services
+from ..dependencies import get_services, require_auth
 from ..services import BackendServices
 
-router = APIRouter(prefix="/uploads", tags=["uploads"])
+router = APIRouter(prefix="/uploads", tags=["uploads"], dependencies=[Depends(require_auth)])
 
 MAX_BYTES = 1_048_576
 

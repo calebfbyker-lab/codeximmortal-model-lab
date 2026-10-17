@@ -3,9 +3,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
+from ..dependencies import require_auth
 from ..settings import Settings, get_settings
 
-router = APIRouter(tags=["system"])
+router = APIRouter(tags=["system"], dependencies=[Depends(require_auth)])
 
 
 class Operation(BaseModel):

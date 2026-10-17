@@ -1,10 +1,11 @@
 """Generation through SAM's own checkpoint, when one is configured."""
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from sam.inference.adapter import InferenceAdapter, InferenceError, InferenceNotConfigured, InferenceUnavailable
+from ..dependencies import require_auth
 
-router = APIRouter(prefix="/inference", tags=["inference"])
+router = APIRouter(prefix="/inference", tags=["inference"], dependencies=[Depends(require_auth)])
 
 
 class GenerateRequest(BaseModel):
