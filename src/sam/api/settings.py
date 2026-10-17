@@ -15,6 +15,8 @@ class Settings(BaseModel):
     network_mode: str = "offline"
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:5173",)
     data_dir: str = "runs/api"
+    inference_checkpoint: str | None = None
+    inference_tokenizer: str | None = None
 
     @field_validator("network_mode")
     @classmethod
@@ -44,9 +46,13 @@ def settings_from_env() -> Settings:
     raw = os.environ.get("SAM_ALLOWED_ORIGINS", "")
     origins = tuple(entry.strip() for entry in raw.split(",") if entry.strip())
     data_dir = os.environ.get("SAM_DATA_DIR", "runs/api")
+    checkpoint = os.environ.get("SAM_INFERENCE_CHECKPOINT", "").strip() or None
+    tokenizer = os.environ.get("SAM_INFERENCE_TOKENIZER", "").strip() or None
     if origins:
-        return Settings(network_mode=mode, allowed_origins=origins, data_dir=data_dir)
-    return Settings(network_mode=mode, data_dir=data_dir)
+        return Settings(network_mode=mode, allowed_origins=origins, data_dir=data_dir,
+                        inference_checkpoint=checkpoint, inference_tokenizer=tokenizer)
+    return Settings(network_mode=mode, data_dir=data_dir,
+                    inference_checkpoint=checkpoint, inference_tokenizer=tokenizer)
 
 
 @lru_cache(maxsize=1)

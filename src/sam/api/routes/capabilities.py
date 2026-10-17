@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
 from ..settings import Settings, get_settings
@@ -28,14 +28,21 @@ class Capabilities(BaseModel):
     inference: InferenceStatus
 
 
+def _inference_status(request: Request) -> InferenceStatus:
+    adapter = getattr(request.app.state, "inference", None)
+    if adapter is None:
+        return InferenceStatus(available=False,
+                               detail="No SAM checkpoint configured "
+                                      "(set SAM_INFERENCE_CHECKPOINT and SAM_INFERENCE_TOKENIZER).")
+    status = adapter.status()
+    return InferenceStatus(available=status["available"], detail=status["detail"])
+
+
 @router.get("/capabilities", response_model=Capabilities, summary="What this control plane can do now")
-def get_capabilities(settings: Settings = Depends(get_settings)) -> Capabilities:
+def get_capabilities(request: Request, settings: Settings = Depends(get_settings)) -> Capabilities:
     return Capabilities(
         operations=[Operation(name="csv_report", retry_safe=True, execution="local_worker")],
         network_modes=["offline"],
         event_streaming=True,
-        inference=InferenceStatus(
-            available=False,
-            detail="SAM inference is not connected to this control plane yet.",
-        ),
+        inference=_inference_status(request),
     )
