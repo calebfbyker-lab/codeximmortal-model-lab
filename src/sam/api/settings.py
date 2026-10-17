@@ -13,7 +13,10 @@ NETWORK_MODES = ("offline",)
 
 class Settings(BaseModel):
     network_mode: str = "offline"
-    allowed_origins: tuple[str, ...] = ("http://127.0.0.1:5173",)
+    allowed_origins: tuple[str, ...] = (
+        "http://127.0.0.1:5173",
+        "https://calebfbyker-lab.github.io",
+    )
     data_dir: str = "runs/api"
     inference_checkpoint: str | None = None
     inference_tokenizer: str | None = None

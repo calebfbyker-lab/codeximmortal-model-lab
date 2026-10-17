@@ -1,7 +1,33 @@
 // Single network boundary for the SAM frontend. Orval's generated client calls samFetch().
 // Session handling here is provisional pending the backend authentication design.
+//
+// The UI may be served from GitHub Pages (static), while the API always runs on the
+// user's machine. The base URL is therefore runtime-configurable (localStorage),
+// defaulting to the local backend.
 
-const BASE = '/api/v1';
+const DEFAULT_BASE = 'http://127.0.0.1:8765/api/v1';
+const STORAGE_KEY = 'sam.apiBase';
+
+export function apiBase(): string {
+  try {
+    return localStorage.getItem(STORAGE_KEY)?.trim() || DEFAULT_BASE;
+  } catch {
+    return DEFAULT_BASE;
+  }
+}
+
+export function setApiBase(value: string): void {
+  const base = value.trim().replace(/\/+$/, '');
+  if (base) localStorage.setItem(STORAGE_KEY, base);
+}
+
+export function resetApiBase(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage unavailable: default applies */
+  }
+}
 
 export interface RequestConfig {
   url: string;
@@ -38,7 +64,7 @@ export async function samFetch<T>(config: RequestConfig): Promise<T> {
       )}`
     : '';
   const hasBody = config.data !== undefined;
-  const response = await fetch(`${BASE}${config.url}${query}`, {
+  const response = await fetch(`${apiBase()}${config.url}${query}`, {
     method: config.method,
     signal: config.signal,
     credentials: 'same-origin',
