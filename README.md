@@ -1,6 +1,6 @@
-# CodexImmortal Products — Sovereign Agent Model
+# CodexImmortal Products — CodexImmortal Model Lab
 
-SAM 0.2.0 is a standalone from-scratch model research scaffold, not a trained coding agent.
+CIML 0.2.0 is a standalone from-scratch model research scaffold, not a trained coding agent.
 No CI/AX identifier. No hosted-model API, downloaded weights, API keys, or cloud fallback.
 Open-source libraries are required; offline dependency packaging is not yet validated.
 
